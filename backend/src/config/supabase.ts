@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
-import type { Config } from '../config.js';
+import type { Config } from './env.js';
 
 export type SupabaseFactory = ReturnType<typeof createSupabaseFactory>;
 

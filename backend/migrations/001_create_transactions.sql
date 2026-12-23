@@ -22,6 +22,12 @@ create table public.transactions (
 create index transactions_user_date_idx
   on public.transactions (user_id, date desc, created_at desc, id desc);
 
+-- Serve the category and type filters, newest first.
+create index transactions_user_category_date_idx
+  on public.transactions (user_id, category, date desc);
+create index transactions_user_type_date_idx
+  on public.transactions (user_id, type, date desc);
+
 create function public.set_transactions_updated_at()
 returns trigger
 language plpgsql

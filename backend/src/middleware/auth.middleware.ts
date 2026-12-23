@@ -1,12 +1,12 @@
 import type { RequestHandler, Response } from 'express';
 import type { SupabaseClient, User } from '@supabase/supabase-js';
-import { fromAuthError, unauthorized } from '../lib/errors.js';
-import type { SupabaseFactory } from '../lib/supabase.js';
+import type { SupabaseFactory } from '../config/supabase.js';
+import { fromAuthError, unauthorized } from '../utils/errors.js';
 
 export interface AuthContext {
   user: User;
   accessToken: string;
-  /** Supabase client acting as this user. */
+  /** Supabase client acting as this user, so RLS applies. */
   db: SupabaseClient;
 }
 
@@ -19,7 +19,7 @@ export const getAuth = (res: Response) => res.locals.auth as AuthContext;
 export function requireAuth(supabase: SupabaseFactory): RequestHandler {
   return async (req, res, next) => {
     const accessToken = /^Bearer ([^\s]+)$/i.exec(req.headers.authorization ?? '')?.[1];
-    if (!accessToken) throw unauthorized('A bearer access token is required.');
+    if (!accessToken) throw unauthorized('A bearer access token is required');
 
     const db = supabase(accessToken);
     const { data, error } = await db.auth.getUser(accessToken);

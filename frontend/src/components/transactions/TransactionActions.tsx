@@ -19,7 +19,7 @@ export function TransactionActions({
         type="button"
         aria-label={`Edit ${transaction.title}`}
         title="Edit"
-        className={`${BUTTON} hover:bg-sky-100 hover:text-navy-900`}
+        className={`${BUTTON} hover:bg-field hover:text-accent`}
         onClick={() => onEdit(transaction)}
       >
         <Pencil aria-hidden className="size-4" />
@@ -28,7 +28,7 @@ export function TransactionActions({
         type="button"
         aria-label={`Delete ${transaction.title}`}
         title="Delete"
-        className={`${BUTTON} hover:bg-expense-soft hover:text-expense`}
+        className={`${BUTTON} hover:bg-field hover:text-expense`}
         onClick={() => onDelete(transaction)}
       >
         <Trash2 aria-hidden className="size-4" />

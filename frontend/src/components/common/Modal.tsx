@@ -28,10 +28,10 @@ export function Modal({ title, busy, onClose, children }: ModalProps) {
         event.preventDefault();
         if (!busy) onClose();
       }}
-      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg rounded-2xl bg-white p-5 text-ink shadow-2xl backdrop:bg-navy-950/60 sm:p-7"
+      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-xl rounded-xl border border-line bg-panel p-5 text-ink shadow-2xl backdrop:bg-black/70 sm:p-7"
     >
-      <div className="mb-5 flex items-center justify-between gap-4">
-        <h2 id={titleId} className="text-xl font-bold">
+      <div className="mb-6 flex items-center justify-between gap-4 border-b border-line pb-4">
+        <h2 id={titleId} className="text-xl font-medium">
           {title}
         </h2>
         <button
@@ -39,7 +39,7 @@ export function Modal({ title, busy, onClose, children }: ModalProps) {
           aria-label="Close"
           disabled={busy}
           onClick={onClose}
-          className="-m-2 grid size-10 place-items-center rounded-xl text-muted transition-colors hover:bg-canvas hover:text-ink"
+          className="-m-2 grid size-10 place-items-center rounded-lg text-muted transition-colors hover:bg-raised hover:text-ink"
         >
           <X aria-hidden className="size-5" />
         </button>

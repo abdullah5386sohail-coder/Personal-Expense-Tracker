@@ -24,3 +24,7 @@ export function today(): string {
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
+
+/** 12500 -> "12.5K", for chart axes and labels. */
+export const formatCompact = (amount: number) =>
+  amount.toLocaleString('en-US', { notation: 'compact', maximumFractionDigits: 1 });

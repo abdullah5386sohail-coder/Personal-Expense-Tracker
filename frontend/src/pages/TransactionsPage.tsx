@@ -54,7 +54,6 @@ export function TransactionsPage() {
       <title>Transactions | Gutech Personal Expense Tracker</title>
       <PageHeading
         title="Transactions"
-        subtitle="Income and expenses."
         action={
           <button type="button" className="btn-primary" onClick={() => setDialog({ kind: 'add' })}>
             <Plus aria-hidden className="size-4" />
@@ -70,7 +69,7 @@ export function TransactionsPage() {
       {error && <ErrorMessage message={error} onRetry={reload} />}
       {loading && !data && <LoadingState />}
       {data && (
-        <div className={`panel ${loading ? 'opacity-60' : ''}`} aria-busy={loading}>
+        <div className={`panel overflow-hidden ${loading ? 'opacity-60' : ''}`} aria-busy={loading}>
           {data.length > 0 ? (
             <TransactionList
               transactions={data}

@@ -14,7 +14,7 @@ export function CategoryFilter({ value, onChange }: CategoryFilterProps) {
           type="button"
           aria-pressed={value === category}
           onClick={() => onChange(category)}
-          className="min-h-10 rounded-full border border-line bg-white px-2.5 text-sm font-semibold text-muted sm:px-4 transition-colors hover:text-ink aria-pressed:border-navy-900 aria-pressed:bg-navy-900 aria-pressed:text-white"
+          className="min-h-10 rounded-lg bg-raised px-2 text-[0.8125rem] font-medium text-ink transition-colors hover:bg-field aria-pressed:bg-accent aria-pressed:text-on-accent sm:px-4 sm:text-sm"
         >
           {category ?? 'All Categories'}
         </button>

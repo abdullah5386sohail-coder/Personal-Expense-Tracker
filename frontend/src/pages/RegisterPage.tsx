@@ -32,7 +32,7 @@ export function RegisterPage() {
   if (confirmEmail) {
     return (
       <div role="status">
-        <h1 className="mb-3 text-2xl font-bold">Check your email</h1>
+        <h1 className="mb-3 text-2xl font-medium">Check your email</h1>
         <p className="mb-6 wrap-anywhere text-muted">
           Open the link we sent to {confirmEmail} to confirm your account, then log in.
         </p>
@@ -46,7 +46,7 @@ export function RegisterPage() {
   return (
     <>
       <title>Create account | Gutech Personal Expense Tracker</title>
-      <h1 className="text-2xl font-bold">Create an account</h1>
+      <h1 className="text-2xl font-medium">Create an account</h1>
       <p className="mt-1 mb-6 text-muted">Start tracking your income and expenses.</p>
       <form noValidate onSubmit={submit} className="space-y-4">
         <FormField label="Email" error={errors.email?.message}>
@@ -75,7 +75,7 @@ export function RegisterPage() {
       </form>
       <p className="mt-6 text-sm text-muted">
         Already registered?{' '}
-        <Link to="/login" state={state} className="font-semibold text-accent underline">
+        <Link to="/login" state={state} className="font-medium text-accent underline">
           Log in
         </Link>
       </p>

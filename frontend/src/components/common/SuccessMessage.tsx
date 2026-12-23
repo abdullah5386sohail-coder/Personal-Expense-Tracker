@@ -10,8 +10,8 @@ export function SuccessMessage({ message, onDismiss }: { message: string; onDism
   }, [onDismiss]);
 
   return (
-    <div className="fixed inset-x-4 bottom-24 z-20 lg:bottom-6 mx-auto flex max-w-md items-center gap-3 rounded-xl bg-navy-900 py-1 pr-1 pl-4 text-sm text-white shadow-lg">
-      <CircleCheck aria-hidden className="size-5 shrink-0 text-mint" />
+    <div className="fixed inset-x-4 bottom-24 z-20 lg:bottom-6 mx-auto flex max-w-md items-center gap-3 rounded-xl border border-teal bg-raised py-1 pr-1 pl-4 text-sm text-ink shadow-xl">
+      <CircleCheck aria-hidden className="size-5 shrink-0 text-accent" />
       <p role="status" className="min-w-0 flex-1 wrap-anywhere">
         {message}
       </p>

@@ -28,7 +28,7 @@ export function LoginPage() {
   return (
     <>
       <title>Log in | Gutech Personal Expense Tracker</title>
-      <h1 className="text-2xl font-bold">Log in</h1>
+      <h1 className="text-2xl font-medium">Log in</h1>
       <p className="mt-1 mb-6 text-muted">Welcome back. Enter your details to continue.</p>
       <form noValidate onSubmit={submit} className="space-y-4">
         <FormField label="Email" error={errors.email?.message}>
@@ -46,7 +46,7 @@ export function LoginPage() {
       </form>
       <p className="mt-6 text-sm text-muted">
         New here?{' '}
-        <Link to="/register" state={state} className="font-semibold text-accent underline">
+        <Link to="/register" state={state} className="font-medium text-accent underline">
           Create an account
         </Link>
       </p>

@@ -1,12 +1,9 @@
 import type { ReactNode } from 'react';
 
-export function PageHeading({ title, subtitle, action }: { title: string; subtitle: string; action?: ReactNode }) {
+export function PageHeading({ title, action }: { title: string; action?: ReactNode }) {
   return (
-    <div className="mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
-      <div>
-        <h1 className="text-2xl font-bold sm:text-3xl">{title}</h1>
-        <p className="mt-1 text-muted">{subtitle}</p>
-      </div>
+    <div className="mb-5 flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-3">
+      <h1 className="text-2xl font-medium">{title}</h1>
       {action}
     </div>
   );

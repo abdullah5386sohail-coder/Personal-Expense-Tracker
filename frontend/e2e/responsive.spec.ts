@@ -6,7 +6,9 @@ test('no page or dialog overflows sideways at any size', async ({ page, account 
   await account.add({ title: 'A'.repeat(200), amount: 999999999999.99, type: 'Income' });
   await account.add({ title: 'Monthly electricity bill', amount: 12500, category: 'Bills' });
   const check = async (label: string) => {
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    const overflow = await page.evaluate(() => 
+      Math.max(...[document.documentElement, ...document.querySelectorAll('main')].map((el) => el.scrollWidth - el.clientWidth)),
+    );
     expect(overflow, label).toBeLessThanOrEqual(0);
   };
   for (const width of WIDTHS) {

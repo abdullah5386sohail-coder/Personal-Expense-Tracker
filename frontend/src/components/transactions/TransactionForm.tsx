@@ -3,7 +3,7 @@ import { TrendingDown, TrendingUp } from 'lucide-react';
 import { useId } from 'react';
 import { useForm } from 'react-hook-form';
 import { errorMessage } from '../../services/api';
-import { CATEGORIES, TRANSACTION_TYPES, type Transaction, type TransactionInput } from '../../types';
+import { CATEGORIES, TRANSACTION_TYPES, type Transaction, type TransactionInput, type TransactionType } from '../../types';
 import { today } from '../../utils/format';
 import { transactionSchema } from '../../utils/validation';
 import { ErrorMessage } from '../common/ErrorMessage';
@@ -14,18 +14,20 @@ import { Modal } from '../common/Modal';
 type FormValues = Record<keyof TransactionInput, string>;
 
 const TYPE_STYLES = {
-  Income: { Icon: TrendingUp, checked: 'has-checked:border-income has-checked:bg-income-soft has-checked:text-income' },
-  Expense: { Icon: TrendingDown, checked: 'has-checked:border-expense has-checked:bg-expense-soft has-checked:text-expense' },
+  Income: { Icon: TrendingUp, checked: 'has-checked:border-income has-checked:bg-teal/50 has-checked:text-income' },
+  Expense: { Icon: TrendingDown, checked: 'has-checked:border-expense has-checked:bg-crimson/40 has-checked:text-expense' },
 };
 
 interface TransactionFormProps {
   /** The transaction to edit; omit to add a new one. */
   transaction?: Transaction;
+  /** The type selected at first when adding. */
+  defaultType?: TransactionType;
   onSave: (values: TransactionInput) => Promise<void>;
   onClose: () => void;
 }
 
-export function TransactionForm({ transaction, onSave, onClose }: TransactionFormProps) {
+export function TransactionForm({ transaction, defaultType, onSave, onClose }: TransactionFormProps) {
   const typeErrorId = useId();
   const {
     register,
@@ -39,7 +41,7 @@ export function TransactionForm({ transaction, onSave, onClose }: TransactionFor
       amount: transaction ? String(transaction.amount) : '',
       category: transaction?.category ?? '',
       date: transaction?.date ?? today(),
-      type: transaction?.type ?? '',
+      type: transaction?.type ?? defaultType ?? '',
     },
   });
 
@@ -55,15 +57,15 @@ export function TransactionForm({ transaction, onSave, onClose }: TransactionFor
     <Modal title={transaction ? 'Edit transaction' : 'Add transaction'} busy={isSubmitting} onClose={onClose}>
       <form noValidate onSubmit={submit} className="space-y-4">
         <fieldset aria-describedby={errors.type ? typeErrorId : undefined}>
-          <legend className="mb-1.5 text-sm font-medium">Type</legend>
-          <div className="grid grid-cols-2 gap-2">
+          <legend className="mb-1.5 text-sm sm:float-left sm:mb-0 sm:w-28 sm:py-3">Type</legend>
+          <div className="grid grid-cols-2 gap-2 sm:ml-28">
             {TRANSACTION_TYPES.map((type) => {
               const { Icon, checked } = TYPE_STYLES[type];
               return (
                 <label
                   key={type}
-                  className={`flex min-h-12 cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 font-semibold transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent ${checked} ${
-                    errors.type ? 'border-expense' : 'border-slate-400/80'
+                  className={`flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg border bg-field px-3 font-medium transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent ${checked} ${
+                    errors.type ? 'border-expense' : 'border-edge'
                   }`}
                 >
                   <input type="radio" value={type} className="size-4 accent-current" {...register('type')} />
@@ -74,20 +76,20 @@ export function TransactionForm({ transaction, onSave, onClose }: TransactionFor
             })}
           </div>
           {errors.type && (
-            <p id={typeErrorId} className="mt-1.5 text-sm text-expense">
+            <p id={typeErrorId} className="mt-1.5 text-sm text-expense sm:ml-28">
               {errors.type.message}
             </p>
           )}
         </fieldset>
 
-        <FormField label="Title" error={errors.title?.message}>
+        <FormField inline label="Title" error={errors.title?.message}>
           {(props) => <input {...props} type="text" autoComplete="off" className="field" {...register('title')} />}
         </FormField>
 
-        <FormField label="Amount" error={errors.amount?.message}>
+        <FormField inline label="Amount" error={errors.amount?.message}>
           {(props) => (
             <div className="relative">
-              <span aria-hidden className="absolute inset-y-0 left-3.5 grid place-items-center font-semibold text-muted">
+              <span aria-hidden className="absolute inset-y-0 left-3.5 grid place-items-center text-muted">
                 Rs.
               </span>
               <input
@@ -95,30 +97,29 @@ export function TransactionForm({ transaction, onSave, onClose }: TransactionFor
                 type="text"
                 inputMode="decimal"
                 autoComplete="off"
-                className="field pl-12 font-semibold tabular-nums"
+                className="field pl-11 tabular-nums"
                 {...register('amount')}
               />
             </div>
           )}
         </FormField>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <FormField label="Category" error={errors.category?.message}>
-            {(props) => (
-              <select {...props} className="field" {...register('category')}>
-                <option value="" disabled>
-                  Select a category
-                </option>
-                {CATEGORIES.map((category) => (
-                  <option key={category}>{category}</option>
-                ))}
-              </select>
-            )}
-          </FormField>
-          <FormField label="Date" error={errors.date?.message}>
-            {(props) => <input {...props} type="date" className="field" {...register('date')} />}
-          </FormField>
-        </div>
+        <FormField inline label="Category" error={errors.category?.message}>
+          {(props) => (
+            <select {...props} className="field" {...register('category')}>
+              <option value="" disabled>
+                Select a category
+              </option>
+              {CATEGORIES.map((category) => (
+                <option key={category}>{category}</option>
+              ))}
+            </select>
+          )}
+        </FormField>
+
+        <FormField inline label="Date" error={errors.date?.message}>
+          {(props) => <input {...props} type="date" className="field" {...register('date')} />}
+        </FormField>
 
         {errors.root?.message && <ErrorMessage message={errors.root.message} />}
 

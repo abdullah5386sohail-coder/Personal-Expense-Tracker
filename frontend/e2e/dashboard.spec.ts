@@ -35,9 +35,9 @@ test('totals follow every change', async ({ page, account }) => {
 test('adding from the dashboard updates totals and the overview', async ({ page, account }) => {
   void account;
   await page.goto('/dashboard');
-  await page.getByRole('button', { name: 'Add transaction' }).click();
+  await page.getByRole('button', { name: 'Add income' }).click();
   const form = page.getByRole('dialog');
-  await form.getByLabel('Income').check();
+  await expect(form.getByLabel('Income')).toBeChecked();
   await form.getByLabel('Title').fill('Bonus');
   await form.getByLabel('Amount').fill('800');
   await form.getByLabel('Category').selectOption('Other');
@@ -45,6 +45,22 @@ test('adding from the dashboard updates totals and the overview', async ({ page,
   await expect(page.getByRole('status')).toHaveText('"Bonus" was added.');
   await expect(item(page, 'Bonus')).toBeVisible();
   await expectSummary(page, 'Rs. 800', 'Rs. 0', 'Rs. 800');
+});
+
+test('charts show this month and spending by category', async ({ page, account }) => {
+  const now = new Date();
+  const date = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
+  await account.add({ type: 'Income', amount: 9000, category: 'Other', date });
+  await account.add({ amount: 0.1, date });
+  await account.add({ amount: 0.2, date });
+  await account.add({ amount: 700, category: 'Bills', date: '2020-01-01' });
+  await page.goto('/dashboard');
+  const month = now.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+  await expect(page.getByRole('img', { name: `${month}: Income Rs. 9,000, Expense Rs. 0.30` })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Bills: Expense Rs. 700' })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Travel: Expense Rs. 0' })).toBeVisible();
+  await page.getByRole('img', { name: 'Bills: Expense Rs. 700' }).hover();
+  await expect(page.getByText('Rs. 700', { exact: true }).filter({ visible: true }).first()).toBeVisible();
 });
 
 test('overview shows the five newest and filters by category', async ({ page, account }) => {

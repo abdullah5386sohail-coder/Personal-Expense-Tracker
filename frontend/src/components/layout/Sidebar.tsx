@@ -1,37 +1,48 @@
-import { ArrowLeftRight, LayoutDashboard } from 'lucide-react';
+import { CreditCard, House } from 'lucide-react';
 import { NavLink } from 'react-router';
+import { useSession } from '../../hooks/useAuth';
 import { Brand } from './Brand';
+import { LogoutButton } from './LogoutButton';
 
 const LINKS = [
-  { to: '/dashboard', label: 'Dashboard', Icon: LayoutDashboard },
-  { to: '/transactions', label: 'Transactions', Icon: ArrowLeftRight },
+  { to: '/dashboard', label: 'Dashboard', Icon: House },
+  { to: '/transactions', label: 'Transactions', Icon: CreditCard },
 ];
 
-/** A full-height sidebar on desktop and a tab bar at the bottom of smaller screens. */
+const ITEM =
+  'flex flex-1 flex-col items-center justify-center gap-1 rounded-lg text-xs font-medium transition-colors min-h-13 lg:min-h-11 lg:w-full lg:flex-none lg:flex-row lg:justify-start lg:gap-3 lg:px-3.5 lg:text-sm';
+const IDLE = 'text-ink hover:bg-raised';
+
+/** Account, navigation and logo on desktop; a tab bar at the bottom of smaller screens. */
 export function Sidebar() {
+  const email = useSession()?.user.email ?? '';
   return (
-    <aside className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:sticky lg:top-0 lg:h-dvh lg:w-64 lg:shrink-0 lg:border-0 lg:bg-navy-900 lg:px-4 lg:py-5">
-      <div className="mb-8 hidden px-2 lg:block">
-        <Brand nameOnly />
+    <aside className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-shell pb-[env(safe-area-inset-bottom)] lg:static lg:flex lg:w-60 lg:shrink-0 lg:flex-col lg:border-0 lg:py-6 lg:pl-4">
+      <div className="mb-8 hidden flex-col items-center gap-3 lg:flex">
+        <span
+          aria-hidden
+          className="grid size-16 place-items-center rounded-full bg-indigo text-2xl font-semibold text-white uppercase ring-2 ring-accent ring-offset-4 ring-offset-shell"
+        >
+          {email.charAt(0)}
+        </span>
+        <span className="mt-1 w-full truncate text-center text-sm" title={email}>
+          {email}
+        </span>
       </div>
       <nav aria-label="Main" className="flex gap-1 p-1.5 lg:flex-col lg:p-0">
         {LINKS.map(({ to, label, Icon }) => (
-          <NavLink
-            key={to}
-            to={to}
-            className={({ isActive }) =>
-              `flex min-h-13 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-semibold transition-colors lg:min-h-12 lg:flex-none lg:flex-row lg:justify-start lg:gap-3 lg:px-3.5 lg:text-sm lg:focus-visible:outline-mint ${
-                isActive
-                  ? 'bg-sky-100 text-navy-900 lg:bg-white/12 lg:text-white lg:[&>svg]:text-mint'
-                  : 'text-muted hover:text-ink lg:text-blue-100/80 lg:hover:bg-white/5 lg:hover:text-white'
-              }`
-            }
-          >
+          <NavLink key={to} to={to} className={({ isActive }) => `${ITEM} ${isActive ? 'bg-raised text-accent' : IDLE}`}>
             <Icon aria-hidden className="size-5" />
             {label}
           </NavLink>
         ))}
       </nav>
+      <div className="mt-1 hidden flex-1 flex-col justify-between lg:flex">
+        <LogoutButton className={`${ITEM} ${IDLE}`} />
+        <div className="px-2">
+          <Brand />
+        </div>
+      </div>
     </aside>
   );
 }

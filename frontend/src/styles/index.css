@@ -1,38 +1,45 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/figtree';
+@import '@fontsource-variable/rubik';
 
 @theme {
-  --font-sans: 'Figtree Variable', 'Segoe UI', system-ui, sans-serif;
-  --color-navy-950: #081630;
-  --color-navy-900: #0d2145;
-  --color-navy-800: #16305f;
-  --color-navy-700: #234a80;
-  --color-sky-100: #e4edfb;
-  --color-canvas: #f3f5f9;
-  --color-line: #e3e8f0;
-  --color-ink: #14203a;
-  --color-muted: #5a6780;
-  --color-accent: #0c7a6f;
-  --color-accent-dark: #095f57;
-  --color-mint: #5eead4;
-  --color-income: #14803f;
-  --color-income-soft: #e2f6e9;
-  --color-expense: #c02626;
-  --color-expense-soft: #fdeaea;
-  --shadow-panel: 0 1px 2px rgb(13 33 69 / 0.05), 0 8px 24px -12px rgb(13 33 69 / 0.12);
+  --font-sans: 'Rubik Variable', 'Segoe UI', system-ui, sans-serif;
+  --color-shell: #1b1c1f;
+  --color-canvas: #0a0a0c;
+  --color-panel: #17181b;
+  --color-raised: #26272c;
+  --color-field: #2f3036;
+  --color-line: #2c2d33;
+  --color-edge: #6a6c76;
+  --color-ink: #f3f3f5;
+  --color-muted: #a6a8b2;
+  --color-accent: #00dcc0;
+  --color-accent-dark: #00bfa7;
+  --color-on-accent: #03231f;
+  --color-income: #2ee6a6;
+  --color-expense: #ff7285;
+  --color-chart-income: #00a894;
+  --color-chart-expense: #8b5cf6;
+  --color-magenta: #8f1d5c;
+  --color-indigo: #3b2aa8;
+  --color-crimson: #8a1f2e;
+  --color-teal: #0b5a50;
 }
 
 @utility btn {
-  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition-colors disabled:opacity-60;
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 text-sm font-medium transition-colors disabled:opacity-60;
 }
 
 @layer base {
+  :root {
+    color-scheme: dark;
+  }
   body {
-    @apply bg-canvas font-sans text-ink antialiased;
+    @apply bg-shell font-sans text-ink antialiased;
   }
   h1,
-  h2 {
-    @apply tracking-tight text-balance;
+  h2,
+  h3 {
+    @apply text-balance;
   }
   button:not(:disabled),
   [type='radio'] {
@@ -46,18 +53,18 @@
 
 @layer components {
   .btn-primary {
-    @apply btn bg-accent text-white shadow-sm hover:bg-accent-dark;
+    @apply btn bg-accent text-on-accent hover:bg-accent-dark;
   }
   .btn-secondary {
-    @apply btn border border-line bg-white text-ink hover:bg-canvas;
+    @apply btn bg-raised text-ink hover:bg-field;
   }
   .btn-danger {
-    @apply btn bg-expense text-white shadow-sm hover:bg-red-800;
+    @apply btn bg-[#c42b45] text-white hover:bg-[#a92139];
   }
   .panel {
-    @apply overflow-hidden rounded-2xl border border-line bg-white shadow-panel;
+    @apply rounded-xl border border-line bg-panel;
   }
   .field {
-    @apply min-h-12 w-full rounded-xl border border-slate-400/80 bg-white px-3.5 text-base transition-colors hover:border-slate-500 focus:border-accent focus:outline-2 focus:outline-offset-0 focus:outline-accent/30 aria-invalid:border-expense;
+    @apply min-h-11 w-full rounded-lg border border-edge bg-field px-3 text-base transition-colors focus:border-accent focus:outline-2 focus:outline-offset-0 focus:outline-accent/30 aria-invalid:border-expense;
   }
 }

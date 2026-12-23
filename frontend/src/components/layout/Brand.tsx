@@ -1,14 +1,14 @@
-import { ChartNoAxesColumn } from 'lucide-react';
+import { ArrowLeftRight } from 'lucide-react';
 
-export function Brand({ nameOnly }: { nameOnly?: boolean }) {
+export function Brand() {
   return (
-    <div className="flex min-w-0 items-center gap-3">
-      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-mint text-navy-950">
-        <ChartNoAxesColumn aria-hidden strokeWidth={2.75} className="size-6" />
-      </span>
-      <span className="min-w-0 leading-tight">
-        <span className="block text-lg font-bold tracking-tight text-white">Gutech</span>
-        {!nameOnly && <span className="block text-xs text-blue-100/80">Personal Expense Tracker</span>}
+    <div className="flex items-center gap-2.5">
+      <ArrowLeftRight aria-hidden strokeWidth={2.5} className="size-6 shrink-0 text-accent" />
+      <span className="leading-tight">
+        <span className="block text-lg font-semibold tracking-[0.12em] uppercase">
+          Gu<span className="text-accent">tech</span>
+        </span>
+        <span className="block text-xs text-muted">Personal Expense Tracker</span>
       </span>
     </div>
   );

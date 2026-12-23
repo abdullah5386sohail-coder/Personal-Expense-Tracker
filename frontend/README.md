@@ -1,7 +1,7 @@
 # Gutech Personal Expense Tracker: Frontend
 
 Web app for recording, managing and understanding income and expenses in Pakistani Rupees. Users register and log in,
-see Total Income, Total Expense and Balance, and add, edit, delete and filter their own transactions by category.
+see Total Income, Total Expense, Balance and simple spending charts, and add, edit, delete and filter their own transactions by category.
 
 React 19, TypeScript, Vite, Tailwind CSS 4, React Router, React Hook Form, Zod, Lucide icons, Supabase JS, Playwright.
 

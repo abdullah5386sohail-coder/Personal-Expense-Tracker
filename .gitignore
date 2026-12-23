@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+venv/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Build output and generated files
+dist/
+build/
+coverage/
+test-results/
+playwright-report/
+.vercel/
+*.log
+
+# Editors and the report (kept locally)
+.vs/
+report/

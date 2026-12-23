@@ -1,0 +1,55 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  --color-navy-950: #0a1b36;
+  --color-navy-900: #10284d;
+  --color-navy-700: #234a80;
+  --color-sky-100: #e3edf9;
+  --color-canvas: #f5f6f8;
+  --color-line: #dfe3ea;
+  --color-ink: #17233a;
+  --color-muted: #566278;
+  --color-accent: #0f766e;
+  --color-accent-dark: #0b5c56;
+  --color-income: #15803d;
+  --color-income-soft: #e5f5ea;
+  --color-expense: #b91c1c;
+  --color-expense-soft: #fdeaea;
+}
+
+@layer base {
+  body {
+    @apply bg-canvas font-sans text-ink antialiased;
+  }
+  button:not(:disabled),
+  [type='radio'] {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+@utility btn {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors disabled:opacity-60;
+}
+
+@layer components {
+  .btn-primary {
+    @apply btn bg-accent text-white hover:bg-accent-dark;
+  }
+  .btn-secondary {
+    @apply btn border border-line bg-white text-ink hover:bg-canvas;
+  }
+  .btn-danger {
+    @apply btn bg-expense text-white hover:bg-red-800;
+  }
+  .panel {
+    @apply rounded-xl border border-line bg-white;
+  }
+  .field {
+    @apply min-h-11 w-full rounded-lg border border-slate-400 bg-white px-3 text-base aria-invalid:border-expense;
+  }
+}

@@ -1,0 +1,58 @@
+import type { Page } from '@playwright/test';
+import { expect, item, test } from './helpers';
+
+const expectSummary = async (page: Page, income: string, expense: string, balance: string) => {
+  await expect(page.locator('dl dd')).toHaveText([income, expense, balance]);
+};
+const go = (page: Page, name: string) => page.getByRole('navigation').getByRole('link', { name }).click();
+
+test('totals follow every change', async ({ page, account }) => {
+  await page.goto('/dashboard');
+  await expectSummary(page, 'Rs. 0', 'Rs. 0', 'Rs. 0');
+  await expect(page.getByText('No transactions yet')).toBeVisible();
+
+  await account.add({ title: 'Salary', type: 'Income', amount: 5000 });
+  await account.add({ title: 'Rent', type: 'Expense', amount: 6200.5, category: 'Bills' });
+  await page.reload();
+  await expectSummary(page, 'Rs. 5,000', 'Rs. 6,200.50', '-Rs. 1,200.50');
+
+  await go(page, 'Transactions');
+  await item(page, 'Rent').getByRole('button', { name: 'Edit Rent' }).click();
+  await page.getByLabel('Amount').fill('2000');
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await expect(item(page, 'Rent')).toContainText('-Rs. 2,000');
+  await go(page, 'Dashboard');
+  await expectSummary(page, 'Rs. 5,000', 'Rs. 2,000', 'Rs. 3,000');
+
+  await go(page, 'Transactions');
+  await item(page, 'Rent').getByRole('button', { name: 'Delete Rent' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+  await expect(item(page, 'Rent')).toHaveCount(0);
+  await go(page, 'Dashboard');
+  await expectSummary(page, 'Rs. 5,000', 'Rs. 0', 'Rs. 5,000');
+});
+
+test('overview shows the five newest and filters by category', async ({ page, account }) => {
+  for (let day = 1; day <= 6; day++) await account.add({ title: `Day ${day}`, date: `2026-12-0${day}` });
+  await account.add({ title: 'Flight', category: 'Travel', date: '2026-01-01' });
+  await page.goto('/dashboard');
+  await expect(item(page, 'Day')).toHaveCount(5);
+  await expect(item(page, 'Day 1')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Travel' }).click();
+  await expect(item(page, 'Flight')).toBeVisible();
+  await expect(item(page, 'Day')).toHaveCount(0);
+  await page.getByRole('link', { name: 'View all' }).click();
+  await expect(item(page, 'Day')).toHaveCount(6);
+});
+
+test('a failed summary shows an error with retry, not wrong numbers', async ({ page, account }) => {
+  await account.add();
+  await page.route('**/api/dashboard/summary', (route) => route.fulfill({ status: 500, body: 'oops' }));
+  await page.goto('/dashboard');
+  await expect(page.getByRole('alert')).toContainText('Something went wrong');
+  await expect(page.locator('dl')).toHaveCount(0);
+  await expect(item(page, 'Groceries')).toBeVisible();
+  await page.unroute('**/api/dashboard/summary');
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expectSummary(page, 'Rs. 0', 'Rs. 1,500', '-Rs. 1,500');
+});

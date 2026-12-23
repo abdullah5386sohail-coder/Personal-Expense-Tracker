@@ -5,11 +5,8 @@ import { ApiError } from '../utils/errors.js';
 function toApiError(err: unknown): ApiError {
   if (err instanceof ApiError) return err;
   if (err instanceof ZodError) {
-    return new ApiError(
-      422,
-      'Validation failed',
-      err.issues.map((issue) => ({ field: issue.path.join('.'), message: issue.message })),
-    );
+    const errors = err.issues.map((issue) => ({ field: issue.path.join('.'), message: issue.message }));
+    return new ApiError(400, errors.map((e) => e.message).join(' '), errors);
   }
   // Errors raised by express.json() and URL decoding.
   const { status, type } = (err ?? {}) as { status?: number; type?: string };
@@ -19,7 +16,7 @@ function toApiError(err: unknown): ApiError {
 
   // Request bodies are never logged: they can contain passwords.
   console.error('Unhandled error', err);
-  return new ApiError(500, 'Something went wrong');
+  return new ApiError(500, 'Something went wrong. Please try again.');
 }
 
 export const notFoundHandler: RequestHandler = () => {

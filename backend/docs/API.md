@@ -7,7 +7,8 @@ Setup, environment variables, RLS and local development are covered in the [READ
 
 - Send JSON bodies with `Content-Type: application/json`.
 - Endpoints marked **Auth** require `Authorization: Bearer ACCESS_TOKEN`.
-- Unknown body fields and query parameters (such as `user_id`) are rejected with 422.
+- Unknown body fields and query parameters (such as `user_id`) are rejected with 400.
+- `/api/expenses` is the same resource as `/api/transactions`; every transaction endpoint works under both paths.
 
 Success:
 
@@ -20,7 +21,7 @@ Error (`errors` lists invalid fields and is otherwise empty):
 ```json
 {
   "success": false,
-  "message": "Validation failed",
+  "message": "Amount must be greater than 0.",
   "errors": [{ "field": "amount", "message": "Amount must be greater than 0." }]
 }
 ```
@@ -28,17 +29,16 @@ Error (`errors` lists invalid fields and is otherwise empty):
 | Status | Meaning |
 |---|---|
 | 200 / 201 | Success / created |
-| 400 | Malformed JSON or request |
+| 400 | Missing or invalid data, or malformed JSON |
 | 401 | Token missing, invalid, expired or logged out; or wrong email/password |
 | 403 | Email not confirmed, account disabled, or registration disabled |
 | 404 | Not found, or belongs to another user |
 | 409 | Email already registered |
 | 413 | Body larger than 32 KB |
-| 422 | Validation error |
 | 429 | Too many requests |
-| 500 / 503 | Internal error / Supabase unreachable |
+| 500 | Unexpected server or database error |
 
-Any endpoint can return 429, 500 or 503, and every **Auth** endpoint can return 401.
+Any endpoint can return 429 or 500, and every **Auth** endpoint can return 401.
 
 ## Endpoints
 
@@ -53,7 +53,7 @@ Any endpoint can return 429, 500 or 503, and every **Auth** endpoint can return 
 | POST | `/api/transactions` | Auth | Create |
 | GET | `/api/transactions` | Auth | List and filter |
 | GET | `/api/transactions/:id` | Auth | Get one |
-| PUT | `/api/transactions/:id` | Auth | Update |
+| PUT, PATCH | `/api/transactions/:id` | Auth | Update |
 | DELETE | `/api/transactions/:id` | Auth | Delete |
 | GET | `/api/dashboard/summary` | Auth | Totals |
 
@@ -86,11 +86,11 @@ Any endpoint can return 429, 500 or 503, and every **Auth** endpoint can return 
 `null` and `emailConfirmationRequired` is `true`: ask the user to check their email, then log in. In that mode an
 already registered email gets the same answer, so that accounts cannot be discovered.
 
-Errors: 403, 409, 422.
+Errors: 400, 403, 409.
 
 ### POST /api/auth/login
 
-Same body as register. 200, `data`: `{ "user": {...}, "session": {...} }` as above. Errors: 401, 403, 422.
+Same body as register. 200, `data`: `{ "user": {...}, "session": {...} }` as above. Errors: 400, 401, 403.
 
 ### POST /api/auth/refresh
 
@@ -98,7 +98,7 @@ Same body as register. 200, `data`: `{ "user": {...}, "session": {...} }` as abo
 { "refreshToken": "..." }
 ```
 
-200, same `data` as login. Store both new tokens; the old refresh token is used up. Errors: 401 (log in again), 422.
+200, same `data` as login. Store both new tokens; the old refresh token is used up. Errors: 400, 401 (log in again).
 
 ### POST /api/auth/logout (Auth)
 
@@ -139,7 +139,7 @@ All fields are required; values are case-sensitive.
 }
 ```
 
-Errors: 400, 422.
+Errors: 400.
 
 ### GET /api/transactions (Auth)
 
@@ -148,31 +148,32 @@ Errors: 400, 422.
 | `category` | one of the four categories |
 | `type` | `Income` or `Expense` |
 | `startDate`, `endDate` | `YYYY-MM-DD`, both inclusive |
-| `page` | from 1, default 1 |
-| `limit` | 1 to 100, default 20 |
+| `page` | from 1 |
+| `limit` | 1 to 100 |
 
 All are optional and can be combined: `GET /api/transactions?category=Food&startDate=2026-12-01&endDate=2026-12-31`
 
-200, newest first. `data` is an array of transactions, next to:
+200, newest first. `data` is an array of all matching transactions. If `page` or `limit` is sent, only that page is
+returned (defaults: page 1, limit 20), next to:
 
 ```json
 "pagination": { "page": 1, "limit": 20, "total": 42, "totalPages": 3 }
 ```
 
-A page past the end returns an empty array. Errors: 422.
+A page past the end returns an empty array. Errors: 400.
 
 ### GET /api/transactions/:id (Auth)
 
-200, `data`: the transaction. Errors: 404, 422 (id is not a UUID).
+200, `data`: the transaction. Errors: 404.
 
-### PUT /api/transactions/:id (Auth)
+### PUT or PATCH /api/transactions/:id (Auth)
 
 Send all fields, or only those to change (at least one); the rules are the same as for create. Omitted fields keep
-their value. 200, `data`: the updated transaction. Errors: 400, 404, 422.
+their value. 200, `data`: the updated transaction. Errors: 400, 404.
 
 ### DELETE /api/transactions/:id (Auth)
 
-200, `data`: `{ "id": "uuid" }`. Errors: 404, 422.
+200, `data`: `{ "id": "uuid" }`. Errors: 404.
 
 ### GET /api/dashboard/summary (Auth)
 

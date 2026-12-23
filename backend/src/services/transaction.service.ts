@@ -1,6 +1,10 @@
+import { z } from 'zod';
 import type { AuthContext } from '../middleware/auth.middleware.js';
 import { ApiError, fromDatabaseError } from '../utils/errors.js';
 import type { ListQuery, NewTransaction, TransactionChanges } from '../validators/transaction.validator.js';
+
+const DEFAULT_PAGE_SIZE = 20;
+const CHUNK_SIZE = 1000; // Supabase returns at most this many rows per request by default
 
 const COLUMNS = 'id, title, amount, category, date, type, created_at, updated_at';
 
@@ -24,6 +28,11 @@ const toTransaction = ({ created_at, updated_at, ...fields }: TransactionRow) =>
 // Also used for other users' transactions, so their existence is not revealed.
 const notFound = () => new ApiError(404, 'Transaction not found');
 
+/** An id that is not a UUID cannot exist, and Postgres would reject it. */
+const assertId = (id: string) => {
+  if (!z.uuid().safeParse(id).success) throw notFound();
+};
+
 // RLS already isolates users; the explicit user_id filters below are a second layer.
 
 export async function createTransaction({ db }: AuthContext, body: NewTransaction) {
@@ -37,9 +46,9 @@ export async function createTransaction({ db }: AuthContext, body: NewTransactio
   return toTransaction(data);
 }
 
+/** Returns every matching transaction, or one page if `page` or `limit` is given. */
 export async function listTransactions({ db, user }: AuthContext, query: ListQuery) {
-  const { category, type, startDate, endDate, page, limit } = query;
-  const from = (page - 1) * limit;
+  const { category, type, startDate, endDate } = query;
 
   const select = (columns: string, head: boolean) => {
     let q = db.from('transactions').select(columns, { count: 'exact', head }).eq('user_id', user.id);
@@ -50,24 +59,33 @@ export async function listTransactions({ db, user }: AuthContext, query: ListQue
     return q;
   };
 
-  const result = await select(COLUMNS, false)
-    .order('date', { ascending: false })
-    .order('created_at', { ascending: false })
-    .order('id', { ascending: false })
-    .range(from, from + limit - 1)
-    .overrideTypes<TransactionRow[], { merge: false }>();
+  const fetchRows = async (from: number, size: number) => {
+    const result = await select(COLUMNS, false)
+      .order('date', { ascending: false })
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: false })
+      .range(from, from + size - 1)
+      .overrideTypes<TransactionRow[], { merge: false }>();
+    if (!result.error) return { rows: result.data, total: result.count ?? 0 };
 
-  let rows = result.data ?? [];
-  let total = result.count ?? 0;
-  if (result.error) {
-    // PGRST103: the page is past the end. That is an empty page, not a failure.
+    // PGRST103: the range is past the end. That is an empty page, not a failure.
     if (result.error.code !== 'PGRST103') throw fromDatabaseError(result.error, result.status);
     const counted = await select('id', true);
     if (counted.error) throw fromDatabaseError(counted.error, counted.status);
-    rows = [];
-    total = counted.count ?? 0;
+    return { rows: [], total: counted.count ?? 0 };
+  };
+
+  if (query.page === undefined && query.limit === undefined) {
+    const all: TransactionRow[] = [];
+    for (;;) {
+      const { rows, total } = await fetchRows(all.length, CHUNK_SIZE);
+      all.push(...rows);
+      if (rows.length === 0 || all.length >= total) return { transactions: all.map(toTransaction) };
+    }
   }
 
+  const { page = 1, limit = DEFAULT_PAGE_SIZE } = query;
+  const { rows, total } = await fetchRows((page - 1) * limit, limit);
   return {
     transactions: rows.map(toTransaction),
     pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
@@ -75,6 +93,7 @@ export async function listTransactions({ db, user }: AuthContext, query: ListQue
 }
 
 export async function getTransaction({ db, user }: AuthContext, id: string) {
+  assertId(id);
   const { data, error, status } = await db
     .from('transactions')
     .select(COLUMNS)
@@ -87,6 +106,7 @@ export async function getTransaction({ db, user }: AuthContext, id: string) {
 }
 
 export async function updateTransaction({ db, user }: AuthContext, id: string, changes: TransactionChanges) {
+  assertId(id);
   const { data, error, status } = await db
     .from('transactions')
     .update(changes)
@@ -100,6 +120,7 @@ export async function updateTransaction({ db, user }: AuthContext, id: string, c
 }
 
 export async function deleteTransaction({ db, user }: AuthContext, id: string) {
+  assertId(id);
   const { data, error, status } = await db
     .from('transactions')
     .delete()

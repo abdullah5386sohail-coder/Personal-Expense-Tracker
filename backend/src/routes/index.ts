@@ -14,7 +14,8 @@ export function apiRoutes(supabase: SupabaseFactory) {
 
   router.use(apiRateLimit());
   router.use('/auth', authRoutes(supabase));
-  router.use('/transactions', requireAuth(supabase), transactionRoutes());
+  // The same records under both names.
+  router.use(['/transactions', '/expenses'], requireAuth(supabase), transactionRoutes());
   router.use('/dashboard', requireAuth(supabase), dashboardRoutes());
 
   return router;

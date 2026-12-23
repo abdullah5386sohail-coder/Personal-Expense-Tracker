@@ -242,10 +242,10 @@ export class FakeSupabase {
       .map((part) => part.split('.'))
       .map(([column, direction]) => `${identifier(column!)} ${direction === 'desc' ? 'desc' : 'asc'}`)
       .join(', ');
-    const limit = url.searchParams.get('limit');
+    const limit = Math.min(Number(url.searchParams.get('limit') ?? 1000), 1000); // Supabase's default cap
     return respond(
       `select ${columns} from public.transactions ${where} order by ${order}
-       offset ${offset} ${limit ? `limit ${Number(limit)}` : ''}`,
+       offset ${offset} limit ${limit}`,
       200,
       { 'Content-Range': `*/${total}` },
     );

@@ -22,7 +22,7 @@ describe('registration', () => {
     ['password over 72 bytes', { email: 'a@example.com', password: 'é'.repeat(40) }, 'password'],
   ])('rejects %s', async (_name, body, field) => {
     const res = await api().post('/api/auth/register').send(body);
-    expect(res.status).toBe(422);
+    expect(res.status).toBe(400);
     expect(res.body).toMatchObject({ success: false, errors: [{ field }] });
   });
 
@@ -82,6 +82,8 @@ describe('protected endpoints', () => {
     ['get', `/api/transactions/${ID}`],
     ['put', `/api/transactions/${ID}`],
     ['delete', `/api/transactions/${ID}`],
+    ['patch', `/api/transactions/${ID}`],
+    ['get', '/api/expenses'],
     ['get', '/api/dashboard/summary'],
   ] as const)('%s %s needs a valid token', async (method, path) => {
     const { id, session } = await newUser();
@@ -130,7 +132,7 @@ describe('app', () => {
     const { call } = await newUser();
     supabase.offline = true;
     const res = await call('get', '/api/transactions');
-    expect(res.status).toBe(503);
+    expect(res.status).toBe(500);
     expect(JSON.stringify(res.body)).not.toMatch(/fetch|stack|supabase/i);
   });
 });

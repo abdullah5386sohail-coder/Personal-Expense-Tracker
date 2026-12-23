@@ -43,7 +43,7 @@ export function setup() {
     const email = `user${++counter}@example.com`;
     const res = await api().post('/api/auth/register').send({ email, password: PASSWORD }).expect(201);
     const { user, session } = res.body.data;
-    const call = (method: 'get' | 'post' | 'put' | 'delete', path: string) =>
+    const call = (method: 'get' | 'post' | 'put' | 'patch' | 'delete', path: string) =>
       api()[method](path).set('Authorization', `Bearer ${session.accessToken}`);
     const add = async (overrides: object = {}) =>
       (await call('post', '/api/transactions').send({ ...groceries, ...overrides }).expect(201)).body.data;

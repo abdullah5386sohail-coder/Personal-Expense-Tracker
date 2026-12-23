@@ -25,8 +25,8 @@ describe('API: user A against user B', () => {
   it.each(['user_id', 'userId'])('cannot set ownership through %s', async (key) => {
     const [a, b] = [await newUser(), await newUser()];
     const { id } = await a.add();
-    await a.call('post', '/api/transactions').send({ ...groceries, [key]: b.id }).expect(422);
-    await a.call('put', `/api/transactions/${id}`).send({ [key]: b.id }).expect(422);
+    await a.call('post', '/api/transactions').send({ ...groceries, [key]: b.id }).expect(400);
+    await a.call('put', `/api/transactions/${id}`).send({ [key]: b.id }).expect(400);
     expect((await b.call('get', '/api/transactions')).body.data).toEqual([]);
   });
 });

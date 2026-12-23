@@ -8,7 +8,7 @@ import { loginSchema, refreshSchema, registerSchema } from '../validators/auth.v
 export const register =
   (supabase: SupabaseFactory): RequestHandler =>
   async (req, res) => {
-    const result = await authService.register(supabase, registerSchema.parse(req.body));
+    const result = await authService.register(supabase, registerSchema.parse(req.body ?? {}));
     const message = result.emailConfirmationRequired
       ? 'Check your email to confirm your account'
       : 'User registered successfully';
@@ -18,13 +18,13 @@ export const register =
 export const login =
   (supabase: SupabaseFactory): RequestHandler =>
   async (req, res) => {
-    sendSuccess(res, 'Logged in successfully', await authService.login(supabase, loginSchema.parse(req.body)));
+    sendSuccess(res, 'Logged in successfully', await authService.login(supabase, loginSchema.parse(req.body ?? {})));
   };
 
 export const refresh =
   (supabase: SupabaseFactory): RequestHandler =>
   async (req, res) => {
-    const { refreshToken } = refreshSchema.parse(req.body);
+    const { refreshToken } = refreshSchema.parse(req.body ?? {});
     sendSuccess(res, 'Session refreshed successfully', await authService.refresh(supabase, refreshToken));
   };
 

@@ -1,3 +1,4 @@
+import { X } from 'lucide-react';
 import { useId, useLayoutEffect, useRef, type ReactNode } from 'react';
 
 interface ModalProps {
@@ -27,11 +28,22 @@ export function Modal({ title, busy, onClose, children }: ModalProps) {
         event.preventDefault();
         if (!busy) onClose();
       }}
-      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md rounded-xl bg-white p-5 text-ink shadow-xl backdrop:bg-navy-950/60 sm:p-6"
+      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg rounded-2xl bg-white p-5 text-ink shadow-2xl backdrop:bg-navy-950/60 sm:p-7"
     >
-      <h2 id={titleId} className="mb-4 text-lg font-semibold">
-        {title}
-      </h2>
+      <div className="mb-5 flex items-center justify-between gap-4">
+        <h2 id={titleId} className="text-xl font-bold">
+          {title}
+        </h2>
+        <button
+          type="button"
+          aria-label="Close"
+          disabled={busy}
+          onClick={onClose}
+          className="-m-2 grid size-10 place-items-center rounded-xl text-muted transition-colors hover:bg-canvas hover:text-ink"
+        >
+          <X aria-hidden className="size-5" />
+        </button>
+      </div>
       {children}
     </dialog>
   );

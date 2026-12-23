@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import { expect, item, test } from './helpers';
 
 const expectSummary = async (page: Page, income: string, expense: string, balance: string) => {
-  await expect(page.locator('dl dd')).toHaveText([income, expense, balance]);
+  await expect(page.locator('dl dd:first-of-type')).toHaveText([income, expense, balance]);
 };
 const go = (page: Page, name: string) => page.getByRole('navigation').getByRole('link', { name }).click();
 
@@ -30,6 +30,21 @@ test('totals follow every change', async ({ page, account }) => {
   await expect(item(page, 'Rent')).toHaveCount(0);
   await go(page, 'Dashboard');
   await expectSummary(page, 'Rs. 5,000', 'Rs. 0', 'Rs. 5,000');
+});
+
+test('adding from the dashboard updates totals and the overview', async ({ page, account }) => {
+  void account;
+  await page.goto('/dashboard');
+  await page.getByRole('button', { name: 'Add transaction' }).click();
+  const form = page.getByRole('dialog');
+  await form.getByLabel('Income').check();
+  await form.getByLabel('Title').fill('Bonus');
+  await form.getByLabel('Amount').fill('800');
+  await form.getByLabel('Category').selectOption('Other');
+  await form.getByRole('button', { name: 'Add transaction' }).click();
+  await expect(page.getByRole('status')).toHaveText('"Bonus" was added.');
+  await expect(item(page, 'Bonus')).toBeVisible();
+  await expectSummary(page, 'Rs. 800', 'Rs. 0', 'Rs. 800');
 });
 
 test('overview shows the five newest and filters by category', async ({ page, account }) => {

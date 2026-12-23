@@ -4,7 +4,6 @@ import { formatPKR } from '../../utils/format';
 const TONES = {
   income: { icon: 'bg-income-soft text-income', amount: 'text-income' },
   expense: { icon: 'bg-expense-soft text-expense', amount: 'text-expense' },
-  balance: { icon: 'bg-sky-100 text-navy-700', amount: 'text-navy-900' },
 };
 
 interface SummaryCardProps {
@@ -16,14 +15,14 @@ interface SummaryCardProps {
 
 export function SummaryCard({ label, amount, tone, Icon }: SummaryCardProps) {
   return (
-    <div className="panel p-5">
-      <dt className="flex items-center justify-between gap-3 text-sm font-medium text-muted">
-        {label}
-        <span className={`grid size-9 place-items-center rounded-lg ${TONES[tone].icon}`}>
+    <div className="panel flex flex-col justify-between gap-4 p-4 sm:p-6">
+      <dt className="flex flex-col items-start gap-3 text-sm font-semibold text-muted sm:text-base">
+        <span className={`grid size-10 place-items-center rounded-xl ${TONES[tone].icon}`}>
           <Icon aria-hidden className="size-5" />
         </span>
+        {label}
       </dt>
-      <dd className={`mt-3 text-2xl font-semibold wrap-anywhere tabular-nums ${TONES[tone].amount}`}>
+      <dd className={`text-lg font-bold tracking-tight wrap-anywhere tabular-nums sm:text-2xl ${TONES[tone].amount}`}>
         {formatPKR(amount)}
       </dd>
     </div>

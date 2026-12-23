@@ -5,6 +5,7 @@ import { EmptyState } from '../components/common/EmptyState';
 import { ErrorMessage } from '../components/common/ErrorMessage';
 import { LoadingState } from '../components/common/LoadingState';
 import { SuccessMessage } from '../components/common/SuccessMessage';
+import { PageHeading } from '../components/layout/PageHeading';
 import { CategoryFilter } from '../components/transactions/CategoryFilter';
 import { TransactionForm } from '../components/transactions/TransactionForm';
 import { TransactionList } from '../components/transactions/TransactionList';
@@ -51,13 +52,16 @@ export function TransactionsPage() {
   return (
     <>
       <title>Transactions | Gutech Personal Expense Tracker</title>
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold">Transactions</h1>
-        <button type="button" className="btn-primary" onClick={() => setDialog({ kind: 'add' })}>
-          <Plus aria-hidden className="size-4" />
-          Add transaction
-        </button>
-      </div>
+      <PageHeading
+        title="Transactions"
+        subtitle="Income and expenses."
+        action={
+          <button type="button" className="btn-primary" onClick={() => setDialog({ kind: 'add' })}>
+            <Plus aria-hidden className="size-4" />
+            Add transaction
+          </button>
+        }
+      />
 
       <div className="mb-4">
         <CategoryFilter value={category} onChange={setCategory} />

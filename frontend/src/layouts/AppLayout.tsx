@@ -12,14 +12,12 @@ export function AppLayout() {
   if (!session) return <Navigate to="/login" replace state={{ from: pathname }} />;
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <Header />
-      <div className="flex flex-1 flex-col lg:flex-row">
-        <Sidebar />
-        <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
-          <div className="mx-auto max-w-5xl">
-            <Outlet />
-          </div>
+    <div className="lg:flex">
+      <Sidebar />
+      <div className="min-w-0 flex-1">
+        <Header />
+        <main className="mx-auto max-w-6xl px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:py-9">
+          <Outlet />
         </main>
       </div>
     </div>

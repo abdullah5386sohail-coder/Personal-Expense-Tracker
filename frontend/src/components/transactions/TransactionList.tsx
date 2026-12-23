@@ -1,8 +1,10 @@
 import type { Transaction } from '../../types';
 import { formatDate } from '../../utils/format';
 import { Amount } from './Amount';
+import { CategoryIcon } from './CategoryIcon';
 import { TransactionActions, type TransactionHandlers } from './TransactionActions';
 import { TransactionCard } from './TransactionCard';
+import { TypeBadge } from './TypeBadge';
 
 interface TransactionListProps {
   transactions: Transaction[];
@@ -23,7 +25,7 @@ export function TransactionList({ transactions, handlers }: TransactionListProps
       </ul>
 
       <table className="hidden w-full text-left text-sm md:table">
-        <thead className="border-b border-line text-muted">
+        <thead className="border-b border-line bg-canvas/60 text-muted">
           <tr>
             <th scope="col" className={`${CELL} font-medium`}>Title</th>
             <th scope="col" className={`${CELL} font-medium`}>Category</th>
@@ -39,12 +41,19 @@ export function TransactionList({ transactions, handlers }: TransactionListProps
         </thead>
         <tbody className="divide-y divide-line">
           {transactions.map((t) => (
-            <tr key={t.id}>
-              <td className={`${CELL} font-medium wrap-anywhere`}>{t.title}</td>
+            <tr key={t.id} className="transition-colors hover:bg-canvas/60">
+              <td className={CELL}>
+                <div className="flex items-center gap-3.5">
+                  <CategoryIcon category={t.category} />
+                  <span className="text-base font-semibold wrap-anywhere">{t.title}</span>
+                </div>
+              </td>
               <td className={CELL}>{t.category}</td>
-              <td className={`${CELL} whitespace-nowrap`}>{formatDate(t.date)}</td>
-              <td className={CELL}>{t.type}</td>
-              <td className={`${CELL} text-right`}>
+              <td className={`${CELL} whitespace-nowrap text-muted`}>{formatDate(t.date)}</td>
+              <td className={CELL}>
+                <TypeBadge type={t.type} />
+              </td>
+              <td className={`${CELL} text-right text-base`}>
                 <Amount transaction={t} />
               </td>
               {handlers && (

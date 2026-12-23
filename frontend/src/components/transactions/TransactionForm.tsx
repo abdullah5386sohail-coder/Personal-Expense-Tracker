@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { TrendingDown, TrendingUp } from 'lucide-react';
 import { useId } from 'react';
 import { useForm } from 'react-hook-form';
 import { errorMessage } from '../../services/api';
@@ -11,6 +12,11 @@ import { Modal } from '../common/Modal';
 
 /** What the inputs hold: text, and '' while nothing is selected. */
 type FormValues = Record<keyof TransactionInput, string>;
+
+const TYPE_STYLES = {
+  Income: { Icon: TrendingUp, checked: 'has-checked:border-income has-checked:bg-income-soft has-checked:text-income' },
+  Expense: { Icon: TrendingDown, checked: 'has-checked:border-expense has-checked:bg-expense-soft has-checked:text-expense' },
+};
 
 interface TransactionFormProps {
   /** The transaction to edit; omit to add a new one. */
@@ -51,17 +57,21 @@ export function TransactionForm({ transaction, onSave, onClose }: TransactionFor
         <fieldset aria-describedby={errors.type ? typeErrorId : undefined}>
           <legend className="mb-1.5 text-sm font-medium">Type</legend>
           <div className="grid grid-cols-2 gap-2">
-            {TRANSACTION_TYPES.map((type) => (
-              <label
-                key={type}
-                className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 has-checked:border-navy-900 has-checked:bg-sky-100 ${
-                  errors.type ? 'border-expense' : 'border-slate-400'
-                }`}
-              >
-                <input type="radio" value={type} className="accent-navy-900" {...register('type')} />
-                {type}
-              </label>
-            ))}
+            {TRANSACTION_TYPES.map((type) => {
+              const { Icon, checked } = TYPE_STYLES[type];
+              return (
+                <label
+                  key={type}
+                  className={`flex min-h-12 cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 font-semibold transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent ${checked} ${
+                    errors.type ? 'border-expense' : 'border-slate-400/80'
+                  }`}
+                >
+                  <input type="radio" value={type} className="size-4 accent-current" {...register('type')} />
+                  {type}
+                  <Icon aria-hidden className="ml-auto size-5" />
+                </label>
+              );
+            })}
           </div>
           {errors.type && (
             <p id={typeErrorId} className="mt-1.5 text-sm text-expense">
@@ -74,9 +84,21 @@ export function TransactionForm({ transaction, onSave, onClose }: TransactionFor
           {(props) => <input {...props} type="text" autoComplete="off" className="field" {...register('title')} />}
         </FormField>
 
-        <FormField label="Amount (Rs.)" error={errors.amount?.message}>
+        <FormField label="Amount" error={errors.amount?.message}>
           {(props) => (
-            <input {...props} type="text" inputMode="decimal" autoComplete="off" className="field" {...register('amount')} />
+            <div className="relative">
+              <span aria-hidden className="absolute inset-y-0 left-3.5 grid place-items-center font-semibold text-muted">
+                Rs.
+              </span>
+              <input
+                {...props}
+                type="text"
+                inputMode="decimal"
+                autoComplete="off"
+                className="field pl-12 font-semibold tabular-nums"
+                {...register('amount')}
+              />
+            </div>
           )}
         </FormField>
 

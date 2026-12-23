@@ -6,7 +6,7 @@ export interface TransactionHandlers {
   onDelete: (transaction: Transaction) => void;
 }
 
-const BUTTON = 'grid size-10 place-items-center rounded-lg text-muted transition-colors';
+const BUTTON = 'grid size-9 place-items-center rounded-lg md:size-10 text-muted transition-colors';
 
 export function TransactionActions({
   transaction,
@@ -14,7 +14,7 @@ export function TransactionActions({
   onDelete,
 }: TransactionHandlers & { transaction: Transaction }) {
   return (
-    <div className="flex justify-end gap-1">
+    <div className="flex shrink-0 justify-end md:gap-1">
       <button
         type="button"
         aria-label={`Edit ${transaction.title}`}

@@ -28,7 +28,8 @@ export function LoginPage() {
   return (
     <>
       <title>Log in | Gutech Personal Expense Tracker</title>
-      <h1 className="mb-6 text-2xl font-semibold">Log in</h1>
+      <h1 className="text-2xl font-bold">Log in</h1>
+      <p className="mt-1 mb-6 text-muted">Welcome back. Enter your details to continue.</p>
       <form noValidate onSubmit={submit} className="space-y-4">
         <FormField label="Email" error={errors.email?.message}>
           {(props) => <input {...props} type="email" autoComplete="email" className="field" {...register('email')} />}

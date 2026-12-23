@@ -1,14 +1,14 @@
 import { ChartNoAxesColumn } from 'lucide-react';
 
-export function Brand() {
+export function Brand({ nameOnly }: { nameOnly?: boolean }) {
   return (
     <div className="flex min-w-0 items-center gap-3">
-      <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-white/10 text-teal-300">
-        <ChartNoAxesColumn aria-hidden className="size-6" />
+      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-mint text-navy-950">
+        <ChartNoAxesColumn aria-hidden strokeWidth={2.75} className="size-6" />
       </span>
       <span className="min-w-0 leading-tight">
-        <span className="block font-semibold text-white">Gutech</span>
-        <span className="block text-sm text-blue-100">Personal Expense Tracker</span>
+        <span className="block text-lg font-bold tracking-tight text-white">Gutech</span>
+        {!nameOnly && <span className="block text-xs text-blue-100/80">Personal Expense Tracker</span>}
       </span>
     </div>
   );

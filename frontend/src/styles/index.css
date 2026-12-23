@@ -1,26 +1,38 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/figtree';
 
 @theme {
-  --font-sans: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
-  --color-navy-950: #0a1b36;
-  --color-navy-900: #10284d;
+  --font-sans: 'Figtree Variable', 'Segoe UI', system-ui, sans-serif;
+  --color-navy-950: #081630;
+  --color-navy-900: #0d2145;
+  --color-navy-800: #16305f;
   --color-navy-700: #234a80;
-  --color-sky-100: #e3edf9;
-  --color-canvas: #f5f6f8;
-  --color-line: #dfe3ea;
-  --color-ink: #17233a;
-  --color-muted: #566278;
-  --color-accent: #0f766e;
-  --color-accent-dark: #0b5c56;
-  --color-income: #15803d;
-  --color-income-soft: #e5f5ea;
-  --color-expense: #b91c1c;
+  --color-sky-100: #e4edfb;
+  --color-canvas: #f3f5f9;
+  --color-line: #e3e8f0;
+  --color-ink: #14203a;
+  --color-muted: #5a6780;
+  --color-accent: #0c7a6f;
+  --color-accent-dark: #095f57;
+  --color-mint: #5eead4;
+  --color-income: #14803f;
+  --color-income-soft: #e2f6e9;
+  --color-expense: #c02626;
   --color-expense-soft: #fdeaea;
+  --shadow-panel: 0 1px 2px rgb(13 33 69 / 0.05), 0 8px 24px -12px rgb(13 33 69 / 0.12);
+}
+
+@utility btn {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition-colors disabled:opacity-60;
 }
 
 @layer base {
   body {
     @apply bg-canvas font-sans text-ink antialiased;
+  }
+  h1,
+  h2 {
+    @apply tracking-tight text-balance;
   }
   button:not(:disabled),
   [type='radio'] {
@@ -32,24 +44,20 @@
   }
 }
 
-@utility btn {
-  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors disabled:opacity-60;
-}
-
 @layer components {
   .btn-primary {
-    @apply btn bg-accent text-white hover:bg-accent-dark;
+    @apply btn bg-accent text-white shadow-sm hover:bg-accent-dark;
   }
   .btn-secondary {
     @apply btn border border-line bg-white text-ink hover:bg-canvas;
   }
   .btn-danger {
-    @apply btn bg-expense text-white hover:bg-red-800;
+    @apply btn bg-expense text-white shadow-sm hover:bg-red-800;
   }
   .panel {
-    @apply rounded-xl border border-line bg-white;
+    @apply overflow-hidden rounded-2xl border border-line bg-white shadow-panel;
   }
   .field {
-    @apply min-h-11 w-full rounded-lg border border-slate-400 bg-white px-3 text-base aria-invalid:border-expense;
+    @apply min-h-12 w-full rounded-xl border border-slate-400/80 bg-white px-3.5 text-base transition-colors hover:border-slate-500 focus:border-accent focus:outline-2 focus:outline-offset-0 focus:outline-accent/30 aria-invalid:border-expense;
   }
 }

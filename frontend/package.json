@@ -15,6 +15,7 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@fontsource-variable/figtree": "^5.3.1",
     "@hookform/resolvers": "^7.0.26",
     "@supabase/supabase-js": "^2.121.0",
     "lucide-react": "^1.95.0",

@@ -72,4 +72,6 @@ You need Node.js 24 and a free Supabase project.
 
 Never commit `.env` files or use the Supabase service_role key.
 
+The live app and API update automatically when `main` is pushed to GitHub.
+
 More detail: [backend](backend/README.md), [API reference](backend/docs/API.md), [frontend](frontend/README.md).

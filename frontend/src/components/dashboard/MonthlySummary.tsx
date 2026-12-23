@@ -3,7 +3,7 @@ import { formatPKR } from '../../utils/format';
 import { monthlyTotals } from '../../utils/report';
 import { Panel } from '../common/Panel';
 
-const CELL = 'px-3 py-3 text-right whitespace-nowrap tabular-nums sm:px-5';
+const CELL = 'px-3 py-3 whitespace-nowrap tabular-nums sm:px-5';
 
 /** Income, expenses and balance of each of the last six months, newest first. */
 export function MonthlySummary({ transactions }: { transactions: Transaction[] }) {
@@ -14,9 +14,9 @@ export function MonthlySummary({ transactions }: { transactions: Transaction[] }
           <thead className="border-b border-line text-muted">
             <tr>
               <th scope="col" className={`${CELL} text-left font-medium`}>Month</th>
-              <th scope="col" className={`${CELL} font-medium`}>Income</th>
-              <th scope="col" className={`${CELL} font-medium`}>Expenses</th>
-              <th scope="col" className={`${CELL} font-medium`}>Balance</th>
+              <th scope="col" className={`${CELL} text-right font-medium`}>Income</th>
+              <th scope="col" className={`${CELL} text-right font-medium`}>Expenses</th>
+              <th scope="col" className={`${CELL} text-right font-medium`}>Balance</th>
             </tr>
           </thead>
           <tbody>
@@ -28,9 +28,9 @@ export function MonthlySummary({ transactions }: { transactions: Transaction[] }
                     <span className="sm:hidden">{label}</span>
                     <span className="max-sm:hidden">{name}</span>
                   </th>
-                  <td className={`${CELL} text-income`}>{formatPKR(income)}</td>
-                  <td className={`${CELL} text-expense`}>{formatPKR(expense)}</td>
-                  <td className={`${CELL} font-medium`}>{formatPKR(balance)}</td>
+                  <td className={`${CELL} text-right text-income`}>{formatPKR(income)}</td>
+                  <td className={`${CELL} text-right text-expense`}>{formatPKR(expense)}</td>
+                  <td className={`${CELL} text-right font-medium`}>{formatPKR(balance)}</td>
                 </tr>
               ))}
           </tbody>

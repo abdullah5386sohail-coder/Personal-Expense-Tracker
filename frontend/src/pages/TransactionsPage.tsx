@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react';
+import { Plus, Search } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
 import { EmptyState } from '../components/common/EmptyState';
@@ -23,11 +23,15 @@ type OpenDialog = { kind: 'add' } | { kind: 'edit' | 'delete'; transaction: Tran
 
 export function TransactionsPage() {
   const [category, setCategory] = useState<Category | null>(null);
+  const [search, setSearch] = useState('');
   const [dialog, setDialog] = useState<OpenDialog>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const { data, error, loading, reload } = useFetch(
     useCallback((signal: AbortSignal) => listTransactions({ category }, signal), [category]),
   );
+
+  const term = search.trim().toLowerCase();
+  const shown = data?.filter((t) => t.title.toLowerCase().includes(term));
 
   const closeDialog = () => setDialog(null);
   const dismissSuccess = useCallback(() => setSuccess(null), []);
@@ -62,26 +66,39 @@ export function TransactionsPage() {
         }
       />
 
-      <div className="mb-4">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <CategoryFilter value={category} onChange={setCategory} />
+        <div className="relative w-full sm:w-64">
+          <Search aria-hidden className="pointer-events-none absolute inset-y-0 left-3 my-auto size-4 text-muted" />
+          <input
+            type="search"
+            aria-label="Search by title"
+            placeholder="Search by title"
+            className="field pl-9"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+        </div>
       </div>
 
       {error && <ErrorMessage message={error} onRetry={reload} />}
       {loading && !data && <LoadingState />}
-      {data && (
+      {shown && (
         <div className={`panel overflow-hidden ${loading ? 'opacity-60' : ''}`} aria-busy={loading}>
-          {data.length > 0 ? (
+          {shown.length > 0 ? (
             <TransactionList
-              transactions={data}
+              transactions={shown}
               handlers={{
                 onEdit: (transaction) => setDialog({ kind: 'edit', transaction }),
                 onDelete: (transaction) => setDialog({ kind: 'delete', transaction }),
               }}
             />
           ) : (
-            <EmptyState title={category ? `No ${category} transactions` : 'No transactions yet'}>
+            <EmptyState title={term ? `Nothing matches "${search.trim()}"` : category ? `No ${category} transactions` : 'No transactions yet'}>
               <p className="text-sm text-muted">
-                {category
+                {term
+                  ? 'Check the spelling, or search in all categories.'
+                  : category
                   ? 'Choose another category, or add a transaction.'
                   : 'Add your first income or expense to get started.'}
               </p>

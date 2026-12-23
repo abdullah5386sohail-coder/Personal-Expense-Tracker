@@ -114,6 +114,20 @@ test('filters by category through the API', async ({ page, account }) => {
   await expect(item(page, 'My ')).toHaveCount(3);
 });
 
+test('searches by title, within the chosen category', async ({ page, account }) => {
+  for (const [title, category] of [['Bus to Lahore', 'Travel'], ['Bus pass', 'Bills'], ['Lunch', 'Food']]) {
+    await account.add({ title, category });
+  }
+  await page.goto('/transactions');
+  await page.getByLabel('Search by title').fill(' BUS ');
+  await expect(item(page, 'Bus')).toHaveCount(2);
+  await expect(item(page, 'Lunch')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Travel', exact: true }).click();
+  await expect(item(page, 'Bus')).toHaveCount(1);
+  await page.getByLabel('Search by title').fill('pizza');
+  await expect(page.getByText('Nothing matches "pizza"')).toBeVisible();
+});
+
 test('shows only the user own transactions', async ({ page, account, request }) => {
   void account;
   const res = await request.post('http://localhost:4011/auth/v1/signup', {

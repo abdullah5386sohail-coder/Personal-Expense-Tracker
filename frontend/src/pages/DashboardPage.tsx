@@ -6,6 +6,7 @@ import { ErrorMessage } from '../components/common/ErrorMessage';
 import { LoadingState } from '../components/common/LoadingState';
 import { Panel } from '../components/common/Panel';
 import { SuccessMessage } from '../components/common/SuccessMessage';
+import { MonthlySummary } from '../components/dashboard/MonthlySummary';
 import { QuickAccess } from '../components/dashboard/QuickAccess';
 import { Report } from '../components/dashboard/Report';
 import { SummaryCard } from '../components/dashboard/SummaryCard';
@@ -61,7 +62,12 @@ export function DashboardPage() {
         <QuickAccess onAdd={setAdding} />
 
         {all.error && <ErrorMessage message={all.error} onRetry={all.reload} />}
-        {all.data && all.data.length > 0 && <Report transactions={all.data} />}
+        {all.data && all.data.length > 0 && (
+          <>
+            <Report transactions={all.data} />
+            <MonthlySummary transactions={all.data} />
+          </>
+        )}
 
         <Panel
           title="Recent Transactions"

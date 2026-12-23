@@ -47,7 +47,7 @@ test('adding from the dashboard updates totals and the overview', async ({ page,
   await expectSummary(page, 'Rs. 800', 'Rs. 0', 'Rs. 800');
 });
 
-test('charts show this month and spending by category', async ({ page, account }) => {
+test('charts and monthly summary show this month and spending by category', async ({ page, account }) => {
   const now = new Date();
   const date = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
   await account.add({ type: 'Income', amount: 9000, category: 'Other', date });
@@ -58,6 +58,7 @@ test('charts show this month and spending by category', async ({ page, account }
   const month = now.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
   await expect(page.getByRole('img', { name: `${month}: Income Rs. 9,000, Expense Rs. 0.30` })).toBeVisible();
   await expect(page.getByRole('img', { name: 'Bills: Expense Rs. 700' })).toBeVisible();
+  await expect(page.getByRole('row').filter({ hasText: month })).toHaveText(/Rs. 9,000Rs. 0.30Rs. 8,999.70$/);
   await expect(page.getByRole('img', { name: 'Travel: Expense Rs. 0' })).toBeVisible();
   await page.getByRole('img', { name: 'Bills: Expense Rs. 700' }).hover();
   await expect(page.getByText('Rs. 700', { exact: true }).filter({ visible: true }).first()).toBeVisible();

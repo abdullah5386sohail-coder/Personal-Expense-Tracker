@@ -13,7 +13,7 @@ export function Report({ transactions }: { transactions: Transaction[] }) {
         <BarChart
           title="Last 6 months"
           series={[INCOME, EXPENSE]}
-          groups={monthlyTotals(transactions).map((m) => ({ ...m, values: [m.income, m.expense] }))}
+          groups={monthlyTotals(transactions).map((m) => ({ label: m.label, name: m.name, values: [m.income, m.expense] }))}
         />
         <BarChart
           title="Total spending by category"

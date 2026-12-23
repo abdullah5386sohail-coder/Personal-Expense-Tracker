@@ -97,7 +97,7 @@ have no access at all. `get_transaction_summary()` computes the dashboard totals
 
 1. Import the GitHub repository in Vercel and set **Root Directory** to `backend`.
 2. Add `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `FRONTEND_URL` (your deployed frontend origin).
-3. Deploy, then open `https://<deployment>/api/health`.
+3. Deploy (later pushes to `main` deploy automatically), then open `https://<deployment>/api/health`.
 
 TypeScript is pinned to 5.9 and `tsconfig.json` uses `ESNext`/`Bundler` on purpose: with TypeScript 7 or
 `NodeNext`, a local `vercel build` (CLI 48) failed.
